@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Meal Detail{% endblock %}
+
+{% block content %}
+
+<h2>{{ meal.name }}</h2>
+<br>
+<p>{{ meal.description }}</p>
+
+<form action="{% url 'mealApp:add_favorite' meal.slug %}" method="post">
+    {% csrf_token %}
+    <button type="submit">Add to Favorites</button>
+</form>
+<br>
+{% if messages %}
+
+    {% for message in messages %}
+      {% if message.tags %} 
+        {{ message }}
+      {% endif %}
+    {% endfor %}
+
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column; /* içerikleri alt alta dizer */
+            /* justify-content: center; dikey ortalar */
+            align-items: center;     /* yatay ortalar */
+            
+         
+        }
+        ul {
+            padding: 0;
+        }
+        li {
+            margin: 10px 0;
+        }
+        a {
+            text-decoration: none;
+            color: #3498db;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        .pagination {
+            margin-top: 20px;
+        }
+        .pagination a {
+            margin: 0 5px;
+            text-decoration: none;
+            color: #3498db;
+        }
+        .pagination a:hover {
+            text-decoration: underline;
+        }
+        .pagination .current {
+            font-weight: bold;
+        }
+        button {
+            padding: 10px 15px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button a {
+            color: white;
+            text-decoration: none;
+        }
+        button:hover {
+            background-color: #27ae60;
+        }
+    </style>
+</head>
+<body>
+    <h1>Meals</h1>
+<ul>
+    {% for meal in page_obj %}
+        <li><a href="{% url 'mealApp:meal_detail' meal.slug %}">{{ meal.name }}</a></li>
+    {% empty %}
+        <li>No meals available.</li>
+    {% endfor %}
+
+</ul>
+<div class="pagination">
+    <span class="step-links">
+        {% if page_obj.has_other_pages %}
+            {% if page_obj.has_previous %}
+                <a href="?page=1">&laquo; first</a>
+                <a href="?page={{ page_obj.previous_page_number }}">previous</a>
+            {% endif %}
+
+            <span class="current">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
+            </span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}">next</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}">last &raquo;</a>
+            {% endif %}
+        {% endif %}
+    </span>
+</div>
+
+</ul>
+<button style="margin-top: 20px;"><a href="{% url 'mealApp:my_book'  %}">My Book</a></button>
+<button style="margin-top: 20px;"><a href="{% url 'mealApp:profile' user.username %}">Profile</a></button>
+<br><br>
+{% if feature_flag %}
+    <p>New Feature is Enabled!</p>
+{% endif %}
+</body>
+</html>
+

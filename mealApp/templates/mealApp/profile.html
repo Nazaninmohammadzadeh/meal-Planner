@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    .error {
+      color: red;
+      font-weight: bold;
+      border: 1px solid red; 
+      border-radius: 5px;
+      display: inline-block;
+      padding: 5px;
+      background-color: lightpink;
+    }
+  </style>
+</head>
+<body>
+  {% extends 'base.html' %}
+  {% block title %}Profile{% endblock %}
+  {% block content %}
+  <h1>{{ profile.user.username }}'s Profile</h1>
+  {% if profile.user.email %}
+    <p>Email: {{ profile.user.email }}</p>
+  {% else %}
+    <p>No email available.</p>
+  {% endif %}
+
+  
+  <!-- <p>Bio: {{ profile.bio }}</p>
+  <form method="post" action="{% url 'mealApp:update_profile' profile.user.username %}">
+  {% csrf_token %}
+  <input type="text" name="bio" placeholder="Enter your bio here">
+  <button type="submit">Set Bio</button>
+  </form>
+
+  <p>Birth Date: {{ profile.birth_date }}</p>
+  <form method="post" action="{% url 'mealApp:update_profile' profile.user.username %}">
+  {% csrf_token %}  
+  <input type="date" name="birth_date" placeholder="Enter your birth date here" >
+  <button type="submit">Set Birth Date</button>
+  </form>
+
+  <p>Profile Picture:</p>
+  <form action="{% url 'mealApp:update_profile' profile.user.username %}" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="file" name="profile_picture">
+    <button type="submit">Upload Picture</button>
+  </form>
+  {% if profile.profile_picture %}
+    <img src="{{ profile.profile_picture.url }}" alt="Profile Picture" width="200">
+  {% else %}
+    <p>No profile picture uploaded.</p>
+  {% endif %} -->
+
+<form method="post" enctype="multipart/form-data" action="{% url 'mealApp:update_profile' profile.user.username %}">
+  {% csrf_token %}
+
+  
+  <label for="id_bio">Bio:</label>
+  <textarea name="bio" id="id_bio">{{ form.bio.value }}</textarea>
+  {% for error in form.bio.errors %}
+    <p style="color:red">{{ error }}</p>
+  {% endfor %}
+  <br>
+
+  
+  <label for="id_birth_date">Birth Date:</label>
+  <input type="date" name="birth_date" id="id_birth_date" value="{{ form.birth_date.value }}">
+  {% for error in form.birth_date.errors %}
+    <p style="color:red" id="birth_date_error">{{ error }}</p>
+  {% endfor %}
+  <br>
+
+  
+  <label for="id_profile_picture">Profile Picture:</label>
+  <br>
+  {% if profile.profile_picture %}
+    <img src="{{ profile.profile_picture.url }}" alt="Profile Picture" width="200"><br>
+  {% endif %}
+  <br>
+  <input type="file" name="profile_picture" id="id_profile_picture">
+  {% for error in form.profile_picture.errors %}
+    <p class="error">{{ error }}</p>
+  {% endfor %}
+  <br>
+
+  <button type="submit">Update Profile</button>
+ 
+  </form>
+
+  <form method="post" action="{% url 'logout' %}">
+  {% csrf_token %}
+  <button type="submit">Logout</button>
+  </form>
+
+  {% endblock %} 
+  
+  
+</body>
+</html>

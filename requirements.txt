@@ -1,0 +1,8 @@
+Django==5.2.7
+playwright==1.55.0
+pytest==8.4.2
+SQLAlchemy==2.0.43
+sympy==1.14.0
+torch==2.6.0
+snakeviz==2.2.2
+django-silk==5.4.3

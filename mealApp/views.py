@@ -12,8 +12,9 @@ from torch import ge
 from django.core.exceptions import ValidationError
 
 from mealApp.middleware import get_current_country
+from mealApp.mixins import CountryMixin
 from .models import Meal, FavoriteMeal, Profile
-from django.http import HttpResponse, JsonResponse, HttpResponseRedirect
+from django.http import Http404, HttpResponse, JsonResponse, HttpResponseRedirect
 from django.contrib import messages
 from django.contrib.auth import login, authenticate
 from django.contrib.auth.decorators import login_required 
@@ -29,6 +30,7 @@ from django.views import View
 from django.views.generic.edit import FormView
 from .forms import  RegisterForm,ProfileForm
 from django.db import connection, transaction
+from silk.profiling.profiler import silk_profile
 
 
 # @login_required(login_url='/login')
@@ -40,6 +42,8 @@ from django.db import connection, transaction
 #     return render(request, 'mealApp/home.html', {'page_obj': page_obj})
 
 #list view default olarak icinde object_list barindirir,ve bu bir queryset dir.listview da paginator ve page_obj gtanimlidir zaten.
+#countryMixin kullansaydik loginmixinden sonra countryMixin yazardik
+
 class HomeView(LoginRequiredMixin, ListView):
     login_url = '/login'
     model = Meal
@@ -49,7 +53,7 @@ class HomeView(LoginRequiredMixin, ListView):
     paginate_by = 5
 
     def get_queryset(self):
-        return Meal.by_country.all().order_by('-date')
+       return Meal.objects.all().order_by('-date')
     
     def get_context_data(self, **kwargs):
         feature_flag=getattr(settings, 'ENABLE_NEW_FEATURE', False)
@@ -69,12 +73,22 @@ class MealDetailView(LoginRequiredMixin, DetailView):
     slug_field = 'slug'
     slug_url_kwarg = 'slug'
 
-    def get_object(self, queryset=None):
-        if queryset is None:
-            queryset = Meal.by_country.all()
-
-        slug=self.kwargs.get(self.slug_url_kwarg)
+    def get_object(self, queryset=None): 
+        if queryset is None: 
+            queryset = Meal.objects.all() 
+        slug=self.kwargs.get(self.slug_url_kwarg) 
         return get_object_or_404(queryset, slug=slug)
+
+
+
+    #mixin kulansaydik bu fink boyle olacakti 
+    # def get_object(self):
+    #     obj = super().get_object()
+    #     country = get_current_country()
+    #     if country and obj.user.profile.country != country:
+    #         raise Http404("Bu ülkeye ait bir kayıt bulunamadı.")
+    #     return obj
+
 
 # @login_required(login_url='/login')
 # def my_book(request):
@@ -91,7 +105,7 @@ class MyBookView(LoginRequiredMixin, ListView):
     ordering = ['-date']
 
     def get_queryset(self):
-        return Meal.by_country.filter(user=self.request.user)
+        return Meal.objects.filter(user=self.request.user)
 
 # @login_required(login_url='/login')
 # def add_favorite(request, slug):
@@ -103,11 +117,11 @@ class MyBookView(LoginRequiredMixin, ListView):
 #     else:
 #         messages.info(request, f"{meal.name} is already in your favorites.")
 #     return redirect('mealApp:meal_detail', slug=meal.slug)
-class AddFavoriteView(LoginRequiredMixin, View):
+class AddFavoriteView(LoginRequiredMixin,  View):
     login_url = '/login'
 
     def post(self, request, slug):
-        meal = get_object_or_404(Meal.by_country, slug=slug)
+        meal = get_object_or_404(Meal.objects.all(), slug=slug)
         add, created = FavoriteMeal.objects.get_or_create(user=request.user, meal=meal)
         if created:
             messages.success(request, f"{meal.name} has been added to your favorites.")
@@ -126,7 +140,7 @@ class ProfileView(LoginRequiredMixin, DetailView):
             queryset = Profile.objects.select_related('user')
          # URL’deki username parametresine göre objeyi al
         username = self.kwargs.get("username")
-        return get_object_or_404(queryset, user__username=username)
+        return get_object_or_404(queryset, user__username=username, country=get_current_country())
 
 
 
@@ -179,7 +193,7 @@ class ProfileView(LoginRequiredMixin, DetailView):
 #         return render(request, "mealApp/profile.html", {"form": form, "profile": profile})
 
 class UpdateProfileView(LoginRequiredMixin, UpdateView):
-    with transaction.atomic():  # Tüm işlemler atomik blok içinde
+    
         login_url = '/login'
         model = Profile
         fields = ['bio', 'birth_date', 'profile_picture']
@@ -192,7 +206,12 @@ class UpdateProfileView(LoginRequiredMixin, UpdateView):
                 queryset = Profile.objects.select_related('user')
             # URL’deki username parametresine göre objeyi al
             username = self.kwargs.get("username")
-            return get_object_or_404(queryset, user__username=username)
+            return get_object_or_404(queryset, user__username=username, country=get_current_country())
+        
+        def form_valid(self, form):
+            with transaction.atomic():  # Tüm işlemler atomik blok içinde
+                messages.success(self.request, "Profil güncellendi")
+                return super().form_valid(form)
         
         def get_success_url(self):
             return reverse_lazy('mealApp:profile', kwargs={'username': self.object.user.username})
@@ -313,14 +332,20 @@ class LogoutPageView(LoginRequiredMixin,LogoutView):
     
 
 
-class DebugView(ListView):
-    model = Meal
-    template_name = 'mealApp/debug.html'
-    context_object_name = 'meals'
+# class DebugView( ListView):
+#     model = Meal
+#     template_name = 'mealApp/debug.html'
+#     context_object_name = 'meals'
 
-    def get_queryset(self):
-        response=Meal.objects.select_related('user').only("name", "user__username").all().order_by('-date')
-        return response
+#     @silk_profile(name='debug_profile')
+#     def dispatch(self, *args, **kwargs):
+#         return super().dispatch(*args, **kwargs)
+
+#     def get_queryset(self):
+#         response=Meal.objects.select_related('user').only("name", "user__username").all().order_by('-date')
+#         return response
+
+
     
     # #sorgu sayisini gormek icin(Query count)
     # def render_to_response(self, context, **response_kwargs):

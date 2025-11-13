@@ -8,7 +8,7 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path("__debug__/", include(debug_toolbar.urls)),
-    path('', views.DebugView.as_view(), name='debug'),
+    #path('', views.DebugView.as_view(), name='debug'),
     path('login/', views.LoginPageView.as_view(), name='login'),
     path('register/', views.RegisterPageView.as_view(), name='register'),
     path('logout/', views.LogoutPageView.as_view(), name='logout'),

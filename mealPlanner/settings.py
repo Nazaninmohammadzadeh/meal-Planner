@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from regex import F
 from sympy import false
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -35,8 +36,10 @@ INSTALLED_APPS = [
     'silk',
 ]
 
+SILKY_PYTHON_PROFILER = True
+
 MIDDLEWARE = [
-    #"silk.middleware.SilkyMiddleware",
+    "silk.middleware.SilkyMiddleware",
     'debug_toolbar.middleware.DebugToolbarMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',

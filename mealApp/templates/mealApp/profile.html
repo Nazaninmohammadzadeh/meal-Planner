@@ -54,7 +54,9 @@
     <p>No profile picture uploaded.</p>
   {% endif %} -->
 
-<form method="post" enctype="multipart/form-data" action="{% url 'mealApp:update_profile' profile.user.username %}">
+
+
+  <form method="post" enctype="multipart/form-data" action="{% url 'mealApp:update_profile' profile.user.username %}">
   {% csrf_token %}
 
   

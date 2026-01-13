@@ -1,3 +1,4 @@
+from calendar import c
 from django.conf import settings
 from django.db import models
 from django.contrib.auth.models import User #settings.AUTH_USER_MODEL kullanilmasi daha iyidir
@@ -8,8 +9,8 @@ from mealApp.managers import CountryManager
 
 
 class CountryFilteredModel(models.Model):
-    objects = models.Manager()       # filtrelenmemiş global erişim
-    by_country = CountryManager()    # session.country’ya göre filtreli
+    objects = CountryManager()     # filtrelenmemiş global erişim
+    #by_country = CountryManager()    # session.country’ya göre filtreli
 
     class Meta:
         abstract = True  # DB’de tablo oluşmaz
@@ -50,7 +51,7 @@ class FavoriteMeal(CountryFilteredModel):
     def __str__(self):
         return f"{self.user.username} likes {self.meal.name}"
     
-class Profile(models.Model):
+class Profile(CountryFilteredModel):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     bio = models.TextField(blank=True, default="")
     birth_date = models.DateField(null=True, blank=True)
